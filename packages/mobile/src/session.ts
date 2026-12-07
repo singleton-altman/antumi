@@ -39,6 +39,7 @@ import {
   type MobileAccess,
   type MobileHello,
   type ProjectColor,
+  type ResetCreditOutcome,
   type RoutineSummary,
   type RpcMethod,
   type RpcParams,
@@ -58,6 +59,7 @@ import { offlinePreference } from './offline-preferences'
 import { push, reset, useNavigation, type Route } from './navigation'
 import { reconcileDeliveries, type ChatDelivery } from './chat-deliveries'
 import { requestFailure as failure } from './request-failure'
+import { hasAgentQuotaCard, quotaProviders } from './quota-text'
 import { quotaNotices, conversationOnScreen, forgetPush, onPushChanged, pushOwnsAlert, stopPush, syncPush } from './push'
 import { dropCache, loadComputers, loadSettings, phoneKey, readCache, saveComputers, saveSettings, writeCache, type Computer, type ConversationListSettings, type Settings, DEFAULT_CONVERSATION_LIST } from './storage'
 import { appendUploadedFiles, textWithoutUploadedFiles, uploadedFiles, type UploadedFile } from './uploaded-files'
@@ -541,11 +543,11 @@ async function openNotification(): Promise<void> {
         if (target.startsWith('provider/')) {
           const providers = await link.call('modelProviders.list', {})
           if (connection === link) useSession.setState({ providers })
-          return providers.some((provider) => 'provider/' + provider.id === target && provider.newApiThreshold != null)
+          return quotaProviders(providers).some((provider) => 'provider/' + provider.id === target)
         }
         const usage = await link.call('usage.list', { windowKinds: [...USAGE_WINDOW_KINDS] })
         if (connection === link) useSession.setState({ usage })
-        return usage.some((row) => [row.agent, usageAccount(row)].join('/') === target && row.status !== 'signed-out' && row.windows.length > 0)
+        return usage.some((row) => [row.agent, usageAccount(row)].join('/') === target && hasAgentQuotaCard(row))
       }
       if (destination.task !== undefined) {
         const before = taskUpdates.get(destination.task)
@@ -1636,6 +1638,28 @@ export async function agentCatalog(agent: AgentKind, modelProvider?: string | nu
 // Whether the computer takes a handoff from a phone.
 export function canHandOff(): boolean {
   return canOperate() && (useSession.getState().welcome?.features.includes('mobile-handoff') ?? false)
+}
+
+// Whether the computer lets this phone spend an agent's reset card.
+export function canUseResetCredit(): boolean {
+  return canOperate() && (useSession.getState().welcome?.features.includes('mobile-reset-credits') ?? false)
+}
+
+// Spends one reset credit through core's idempotent usage.useResetCredit RPC. Throws a localized
+// message on failure so the caller can retry with the same requestId without double-spending.
+export async function spendResetCredit(agent: AgentKind, requestId: string, creditId?: string, account?: string): Promise<ResetCreditOutcome> {
+  if (!connection || useSession.getState().status !== 'online') throw new Error(t('offline'))
+  try {
+    const result = await connection.call('usage.useResetCredit', {
+      agent,
+      requestId,
+      ...(creditId ? { creditId } : {}),
+      ...(account ? { account } : {})
+    })
+    return result.outcome
+  } catch (error) {
+    throw new Error(failure(error))
+  }
 }
 
 // The chat goes on with another agent, which is handed what was said and the note. A running turn
