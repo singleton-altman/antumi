@@ -5,7 +5,11 @@ set -eu
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
 # The workspace pins pnpm 12.5.1 and needs Node 22.13 or newer.
-if ! command -v node >/dev/null 2>&1; then
+node_ok() {
+  command -v node >/dev/null 2>&1 || return 1
+  node -e 'const [a, b] = process.versions.node.split(".").map(Number); process.exit(a > 22 || (a === 22 && b >= 13) ? 0 : 1)'
+}
+if ! node_ok; then
   brew install node@22
   export PATH="$(brew --prefix node@22)/bin:$PATH"
 fi
