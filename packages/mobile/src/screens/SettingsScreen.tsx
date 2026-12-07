@@ -135,6 +135,7 @@ export function SettingsScreen({ app }: { app: boolean }) {
         <ListRow leading={<RowIcon icon={Fingerprint} />} title={t('lockOnOpen')} subtitle={lockable === false ? t('lockUnavailable') : t('lockAfterBackground')} subtitleLines={3} chevron={false}
           trailing={<Switch value={settings.lock} disabled={!lockable} onValueChange={(lock) => void setLock(lock)} trackColor={{ true: theme.accent, false: theme.sunken }} thumbColor="#FFFFFF" />} />
       </ListGroup>
+      <Muted>{'位置不对, 请'}</Muted>
       {pushAvailable() ? <PushGroup /> : null}
       {backgroundService.available ? (
         <ListGroup>
