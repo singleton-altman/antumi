@@ -27,8 +27,12 @@
       "softwareKeyboardLayoutMode": "resize"
     },
     "ios": {
-      "bundleIdentifier": "app.antumi.mobile",
+      "bundleIdentifier": "com.singletonaltman.antumi",
+      "buildNumber": "1",
       "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
         "NSLocalNetworkUsageDescription": "Antumi connects to the computer you paired on your local network.",
         "NSCameraUsageDescription": "Antumi scans the pairing code your computer shows.",
         "NSFaceIDUsageDescription": "Antumi can ask for Face ID when it opens.",
