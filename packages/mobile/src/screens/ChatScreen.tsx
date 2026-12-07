@@ -455,6 +455,8 @@ export function ChatScreen({ id }: { id: string }) {
       <KeyboardLift>
         <FlatList
           inverted
+          // iOS lets the keyboard ride the drag; Android only knows how to dismiss it at the start.
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           data={rows}
           keyExtractor={(row) => row.key}
           contentContainerStyle={[styles.list, rows.length === 0 && styles.grow]}
