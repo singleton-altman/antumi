@@ -3,7 +3,7 @@ import { Fragment, useEffect, useId, useRef, useState } from 'react'
 import { agentDescriptor, agentMode, agentSupportsReadOnly, AgentProfileFields, DELEGATION_MODES, AGENT_KINDS, delegatesUnattended, forChannels, allowsChannels, heldMode, savesMemoryDirectly, takesWork, type AgentKind, type AgentProfile, type DelegationMode, type SkillRef, type SkillRepo } from '@antumi/protocol'
 import { useAgentCatalog } from '../agent-models'
 import { agentProfileTemplateModel, type AgentProfileTemplate } from '../agent-profile-templates'
-import { perform, useReadsByInstruction, useAgentAvatarSupported, useAgentCoordinatorSupported, useAgentMemorySupported, useAgentPermissionsSupported, useCore, useProfileDelegationModeSupported } from '../core-store'
+import { perform, useReadsByInstruction, useAgentAvatarSupported, useAgentCoordinatorSupported, useAgentMemorySupported, useAgentPermissionsSupported, useCodingRulesEnabled, useCore, useProfileDelegationModeSupported } from '../core-store'
 import { coordinatesNow, newlyCoordinating } from '../agent-coordinator-fields'
 import { useInstalledAgents } from '../installed-agents'
 import { agentLabel, channelBlockerText } from '../labels'
@@ -12,7 +12,7 @@ import { usePreferences } from '../preferences'
 import { useAgentProfileDraft } from '../agent-profile-drafts'
 import { downloadAgentProfileMarkdown, type AgentProfileMarkdownWarning } from '../agent-profile-markdown'
 import { askConfirm } from '../confirm-dialog'
-import { channelBlocker, newlyAllowed, openChannelRun, withMemory, withMode, withUnattendedDelegation } from '../agent-permission-fields'
+import { channelAgentChoices, channelBlocker, newlyAllowed, openChannelRun, withMemory, withMode, withUnattendedDelegation } from '../agent-permission-fields'
 import { MascotAvatar } from './AgentAvatar'
 import { rerolledAvatar } from './agent-mascots'
 import { AgentIcon, BoardIcon, BookmarkIcon, ChatIcon, CheckIcon, ClockIcon, DownloadIcon, GroupChatIcon, PersonIcon, PlugIcon, SlidersIcon } from './icons'
@@ -112,6 +112,7 @@ export function AgentProfileEditor({ profile, seed, template, copyFrom, imported
   const modeSupported = useProfileDelegationModeSupported()
   const permissionsSupported = useAgentPermissionsSupported()
   const coordinatorSupported = useAgentCoordinatorSupported()
+  const codingRulesEnabled = useCodingRulesEnabled()
   // Only a saved agent has a face to reroll, and only on a core that keeps it.
   const rerolls = useAgentAvatarSupported() && profile !== null
   const homes = useAgentHomeSupported()
@@ -274,6 +275,11 @@ export function AgentProfileEditor({ profile, seed, template, copyFrom, imported
     const { coordinator: _none, ...rest } = fields
     setFields(on || profile?.coordinator !== undefined ? { ...rest, coordinator: on } : rest)
   }
+  const inheritCodingRules = fields.inheritCodingRules !== false
+  const setInheritCodingRules = (on: boolean) => {
+    const { inheritCodingRules: _none, ...rest } = fields
+    setFields(!on || profile?.inheritCodingRules !== undefined ? { ...rest, inheritCodingRules: on } : rest)
+  }
   const coordinatorHint = coordinating ? [
     t('AgentCoordinator.coordinatesHint'),
     ...(offers.unattendedDelegation && !delegating ? [t('AgentCoordinator.unattendedHint')] : [])
@@ -376,7 +382,7 @@ export function AgentProfileEditor({ profile, seed, template, copyFrom, imported
       <div className="squad-field"><label htmlFor={`${formId}-instructions`}>{t('AgentProfiles.instructions')}</label><textarea id={`${formId}-instructions`} className="input" rows={6} maxLength={20000} value={fields.instructions ?? ''} onChange={(event) => setFields({ ...fields, instructions: event.target.value })} /></div>
       </section>
       <section className="profile-editor-section"><header className="agent-card-head"><span className="agent-card-icon"><SlidersIcon /></span><div><h3>{t('AgentProfiles.sectionRuntime')}{lockedDown && <InfoTip text={t('AgentProfiles.channelsRunHint')} />}</h3></div></header>
-      <div className="agent-profile-options"><div className="squad-field">{named(t('AgentProfiles.engine'), agentDescriptor(fields.agent).capabilities.keepsOwnMemory ? t('AgentProfiles.engineOwnMemory', { agent: agentLabel(fields.agent) }) : null)}<ChatPicker label={t('AgentProfiles.engine')} value={fields.agent} placeholder="" size="field" placement="below" options={(channelsEnabled ? agents.filter((agent) => !channelBlocker({ ...fields, agent }, opens)) : agents).map((agent) => ({ value: agent, label: agentLabel(agent), icon: <AgentIcon agent={agent} /> }))} onChange={(value) => { const agent = agents.find((item) => item === value); if (agent) { setImportedModelCheck(false); setFields({ ...fields, agent, model: null, effort: null, modelProvider: null, ...(permissionsSupported ? {} : { delegationMode: fields.delegationMode && delegationModes(agent).includes(fields.delegationMode) ? fields.delegationMode : null }) }); setModelPending(Boolean(template)) } }} /></div>
+      <div className="agent-profile-options"><div className="squad-field">{named(t('AgentProfiles.engine'), agentDescriptor(fields.agent).capabilities.keepsOwnMemory ? t('AgentProfiles.engineOwnMemory', { agent: agentLabel(fields.agent) }) : null)}<ChatPicker label={t('AgentProfiles.engine')} value={fields.agent} placeholder="" size="field" placement="below" options={channelAgentChoices(fields, agents, opens).map(({ agent, blocker: unfit }) => ({ value: agent, label: agentLabel(agent), icon: <AgentIcon agent={agent} />, ...(channelsEnabled && unfit ? { disabled: agent !== fields.agent, description: t(ownedChannels.length > 0 ? 'ProfileEditor.agentUnfitForConnections' : 'labels.agentNoLockdown') } : {}) }))} onChange={(value) => { const agent = agents.find((item) => item === value); if (agent) { setImportedModelCheck(false); setFields({ ...fields, agent, model: null, effort: null, modelProvider: null, ...(permissionsSupported ? {} : { delegationMode: fields.delegationMode && delegationModes(agent).includes(fields.delegationMode) ? fields.delegationMode : null }) }); setModelPending(Boolean(template)) } }} /></div>
         {hasProviders && <div className="squad-field">{t('ProviderPicker.provider')}<ProviderPicker agent={fields.agent} value={fields.modelProvider ?? null} size="field" placement="below" onChange={(modelProvider) => { setImportedModelCheck(false); setFields({ ...fields, modelProvider, model: null, effort: null }); setModelPending(Boolean(template)) }} /></div>}
         <div className="squad-field">{named(t('AgentModelPicker.model'), template ? t('AgentTemplates.modelHint') : null)}<AgentModelPicker catalog={catalog} choice={{ model: fields.model ?? undefined, effort: fields.effort ?? undefined }} size="field" onChange={(choice) => { setImportedModelCheck(false); setModelPending(false); setFields({ ...fields, model: choice.model ?? null, effort: choice.effort ?? null }) }} /></div>
         {!lockedDown && <div className="squad-field">{named(t('Squads.capability_1905'), readOnlyUnsupported ? null : capabilityTip)}<ChatPicker label={t('Squads.capability_1905')} value={fields.capability ?? 'readOnly'} placeholder="" size="field" placement="below" options={[{ value: 'readOnly', label: t('Squads.readOnlyAnalysis') }, { value: 'develop', label: t('Squads.developmentTesting') }]} onChange={(value) => setFields(value === 'develop' ? { ...fields, capability: 'develop' } : permissionsSupported ? { ...withMode(fields, null), capability: 'readOnly' } : { ...fields, capability: 'readOnly', delegationMode: null })} /></div>}
@@ -402,6 +408,13 @@ export function AgentProfileEditor({ profile, seed, template, copyFrom, imported
           <Toggle labelId={`${formId}-unattended`} checked={delegating} onChange={(on) => setFields(withUnattendedDelegation(fields, on))} />
         </div>
       </>}
+      {codingRulesEnabled && !lockedDown && (
+        <div className="profile-editor-switch">
+          <span id={`${formId}-coding-rules`}>{t('CodingRules.profileInherit')}</span>
+          <InfoTip text={t(inheritCodingRules ? 'CodingRules.profileInheritOnHint' : 'CodingRules.profileInheritOffHint')} />
+          <Toggle labelId={`${formId}-coding-rules`} checked={inheritCodingRules} onChange={setInheritCodingRules} />
+        </div>
+      )}
       <div className="profile-editor-resources">
         {targetGroups.filter((group) => !lockedDown || group.missing.length > 0).map(({ field, label, empty, records, available, selected, missing }) =>
           <details key={field} className="profile-editor-resource" open={missing.length > 0 || undefined}>

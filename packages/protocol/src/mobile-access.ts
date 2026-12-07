@@ -87,7 +87,8 @@ export const MOBILE_METHODS: Partial<Record<RpcMethod, MobileAccess>> = {
   'tasks.cancel': 'operate',
   'attachments.begin': 'operate',
   'attachments.append': 'operate',
-  'attachments.commit': 'operate'
+  'attachments.commit': 'operate',
+  'attachments.commitFile': 'operate'
 }
 
 export const MOBILE_NOTIFICATIONS: ReadonlySet<RpcNotificationName> = new Set<RpcNotificationName>([
@@ -106,6 +107,7 @@ export const MOBILE_NOTIFICATIONS: ReadonlySet<RpcNotificationName> = new Set<Rp
   'quota.alert',
   'agentCalls.changed',
   'agentProfiles.changed',
+  'agentProfiles.deleted',
   'taskCalls.changed',
   'todos.changed'
 ])

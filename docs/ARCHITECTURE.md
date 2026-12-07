@@ -140,6 +140,8 @@ GitLab 的凭据按序是 GitLab 来源插件（来源 ID `gitlab`）每个实�
 
 侧栏「智能体」分为「我的智能体」和「团队」。智能体保存名称、擅长的工作与调用时机、工作指令、外部智能体、模型与思考级别、服务商、只读或开发能力、技能与 MCP 选择，以及允许调用的智能体。技能与 MCP 可沿用外部智能体的设置，也可独立选择；MCP 仍受全局启用和外部智能体适用范围约束。智能体按需运行，创建智能体不启动进程；归档后不能用于新会话和新委派，已有运行的配置快照保留。普通会话右键可「保存为智能体」。
 
+**删除**（core 声明 `agent-profile-deletion`）：桌面端在已归档卡片的「⋯」中提供「永久删除」。core 在预览和删除时检查进行中的工作，以及仍引用它的团队、定时任务、来源自动化、群聊配置和平台接入。没有依赖时，在同一事务中删除配置和记忆，并从其他智能体的「允许调用」名单移除。原名可以重新使用，会话、任务和委派记录里的快照保留。core 广播 `agentProfiles.deleted`，手机只接收通知，不开放删除操作。
+
 **分组**（core 声明 `agent-groups`）只用来在列表里整理智能体，像归档一样是列表上的操作，编辑器里没有分组字段。分组是独立的记录（`AgentGroup`：名称 1–40 字，不分大小写不能重名），存在 core 的 `agent_groups` 表，按名称排序（中文按拼音，数字按大小），不能手动排序；智能体在自己的数据里记 `groupId`，最多属于一个分组，旧数据没有这个字段即未分组，升级不改写任何记录。`AgentProfileFields` 不含 `groupId`，所以编辑器保存、Markdown 导入导出、模板和 MCP 工具都碰不到它，保存已有智能体时分组不变，归档也不变；只有 `agentProfiles.setGroup`（一次移动多个，`groupId: null` 移出分组）和新建时 `agentProfiles.save` 带的 `groupId` 会设置它。`agentGroups.save` 新建或改名，`agentGroups.delete` 删除分组并在同一个事务里把其中的智能体改回未分组；分组变动广播 `agentGroups.changed`（全部分组），被移动的智能体各发一次 `agentProfiles.changed`。这几个方法不开放给手机。
 
 桌面端「我的智能体」在搜索框下面放一排分组筛选：「全部」、每个分组（带数量，数的是当前「使用中 / 已归档」页签）、有分组时的「未分组」和「新建分组」；搜索在所选分组内进行，所选分组记在页面状态里，切到其他页签再回来仍在。选中的分组旁有「⋯」（或右键分组）可「重命名」或「删除分组」，删除前确认并说明其中的智能体会变为未分组。卡片上的文件夹按钮「移到分组」列出各分组、「未分组」和一个新建分组的输入框；行尾「选择」进入多选，卡片变成勾选，「移到分组」一次移动选中的全部。选中某个分组时新建的智能体放进这个分组，复制的智能体和原来的在同一分组。从多个智能体里挑一个的地方按分组列出：团队成员的「智能体」选择、委派对话框（直接调用的外部智能体另成一组）和编辑器的「允许调用的智能体」，分组按名称、未分组在最后，没有分组时不显示标题（`agent-groups.ts`、`ChatPicker` 选项的 `section`）。
@@ -353,6 +355,14 @@ OpenCode 发消息时不告诉 Antumi 用户消息的 ID，只有回复的块带
 - 自动整理只看用户的话，不看智能体做了什么：用户没说出口的偏好整理不出来。团队成员的工作、群聊和锁死的聊天平台会话都不整理；放开的聊天平台会话只整理主人自己在 Antumi 里说的话，提问人的话不算。等着整理的消息只在内存里，core 在静默的 3 分钟里重启就不整理了。不支持一次性请求的 Agent（适配器没有 `quick`）不整理。
 - Claude Code、Codex、TRAE、CodeBuddy（含 WorkBuddy）、Qoder、ZCode 和 CodeArts 能关掉 CLI 自己的记忆（见上文「不带外部智能体自带的记忆」）；标了 `keepsOwnMemory` 的（Gemini、Hermes、omp、Cursor、Kiro、MiniMax Code、Antigravity）自带的记忆会和这一份并存。
 - 关掉 CLI 自己的记忆只管会话本身的进程。替这条会话做的快速请求（起标题、写提交信息这类一次性调用）另起进程，不带这个开关，以智能体身份运行的会话也一样，那几次调用仍会读到 CLI 自己的记忆。
+
+### 统一编码规则
+
+「设置 → 编码规则」管理跨 Agent 共享的全局和项目级编码规范，默认关闭（`ChatSettings.codingRulesEnabled = false`），关闭时零开销、不触碰启动指令。Antumi 不修改任何项目仓库或 Agent 原生配置文件（如 `CLAUDE.md`、`AGENTS.md`、`GEMINI.md`），仅以只读方式探测并展示各 Agent 的原生规则文件，并支持将 Markdown、纯文本、`.docx`、HTML、JSON/YAML 或已探测的原生规则文件一键导入到平台规则库。
+
+- **存储与匹配**：规则持久化在 `coding_rules` 表，每条可按作用域（全局 / 项目，项目路径经 Git 主 checkout 归一化以兼容 worktree）、适用 Agent（全部或子集）、工作模式（全部 / 开发 / 只读）与冲突策略（`supplement` 与项目文件共存 / `override` 强约束）配置。新建会话页可在弹窗内按条勾选或临时启用规则（保存在 `conversations.coding_rule_ids`），不影响全局设置；已保存智能体可通过 `inheritCodingRules` 单独选择是否继承。
+- **注入、预算与缓存稳定**：按 `AgentDescriptor.instructionDelivery` 走既有 `roleInstructions` 通道（Claude/Pi/OMP 经系统指令追加，Codex 经 `developer_instructions`，其余 ACP 系经首条消息双轨注入且不污染聊天记录与导入）。规则排在启动指令最前面，按 `override → supplement`、`global → project` 与顺序确定性打包，硬预算 10,000 字且为智能体记忆预留 2,000 字（整条打包不截断，转义 `</antumi_rules>` 围栏）。每个阶段启动时冻结快照至 `conversation_rule_snapshots`。续接原会话（`resume`）或原生分叉的阶段不重算，沿用那段会话开始时的快照，开始时没有规则的就一直没有：续接的会话只认它最初拿到的启动指令（Claude Code 2.1.310、codex-cli 0.173 实测，续接时换掉系统指令不生效），快照写的必须是它真正拿到的。编辑规则后旧快照标为「已变更」，新规则在新会话或换 Agent 开出的新会话里生效。
+- **隔离与可见性**：锁死的聊天平台会话、群聊和小助手默认隔离不注入；读取原生规则文件导入时按 `discoverNativeRuleFiles` 白名单与 `realpath` 严格校验（上限 512 KB）。会话顶部芯片、聊天流折叠行与检查器「规则」页签三层只读展示生效清单、跳过原因、注入原文与原生规则文件。协议通过 feature `coding-rules` 协商，`PROTOCOL_VERSION` 不变。
 
 ### 团队
 
@@ -717,10 +727,10 @@ Core 从原工作目录查找 Git 主检出目录，以可选的 `projectGroupPa
 
 一个 Agent 的全部知识分在三处注册表里。三处都写成 `satisfies Record<AgentKind, …>`，漏掉任何一处都过不了 typecheck。除注册那一行外，其余代码只问注册表，不判断 Agent 的名字：
 
-1. **protocol**：在 `packages/protocol/src/agent.ts` 的 `AGENT_KINDS` 里加 id，新建 `packages/protocol/src/agents/<id>.ts` 写一个 `AgentDescriptor`，再登记进 `agents/index.ts` 的 `AGENT_DESCRIPTORS`。descriptor 是纯数据，core 和各客户端共用，内容包括名称、它怎么称呼 Antumi 的权限模式、新会话的起始模式、分析事项用的只读模式（`discussionMode`）、能力开关（`unattended`、`bypass`、`autoMode`、`pathMentions`、`optionsWhileBusy`）、安装和登录提示、用量重置在哪里用，以及它在 limitreset.net 上对应的产品（`resetTracker`，可选）。core 每小时请求一次 `https://limitreset.net/api/v1/status`（手动刷新用量时也请求，至少隔 5 分钟）；它的 Codex 数据转自 Codex Resets，所以当它连不上，或它自己同步 Codex Resets 失败、超过 6 小时没成功（`discovery`）时，Codex 改问 `https://codex-resets.com/api/v1/status`（没有概率，其余照常），两边都失败就保留上次的结果。把各产品最近一次全员重置、已预告但未生效的重置、48 小时内再次重置的估算概率，作为 `AgentUsage.globalResets` 随用量推给客户端；设置 → 用量额度里可以关掉（`ChatSettings.resetAnnouncements`，默认开），关掉后不再发请求。数据由社区汇总自 X 上的公告，未经核实，界面注明非官方并按 LimitReset 的要求注明来源。界面只读这些数据，不自己编码规则。
+1. **protocol**：在 `packages/protocol/src/agent.ts` 的 `AGENT_KINDS` 里加 id，新建 `packages/protocol/src/agents/<id>.ts` 写一个 `AgentDescriptor`，再登记进 `agents/index.ts` 的 `AGENT_DESCRIPTORS`。descriptor 是纯数据，core 和各客户端共用，内容包括名称、它怎么称呼 Antumi 的权限模式、新会话的起始模式、分析事项用的只读模式（`discussionMode`）、能力开关（`unattended`、`bypass`、`autoMode`、`pathMentions`、`optionsWhileBusy`）、统一编码规则的注入通道（`instructionDelivery`，缺省按 `first-message` 随首条消息双轨注入）、安装和登录提示、用量重置在哪里用，以及它在 limitreset.net 上对应的产品（`resetTracker`，可选）。core 每小时请求一次 `https://limitreset.net/api/v1/status`（手动刷新用量时也请求，至少隔 5 分钟）；它的 Codex 数据转自 Codex Resets，所以当它连不上，或它自己同步 Codex Resets 失败、超过 6 小时没成功（`discovery`）时，Codex 改问 `https://codex-resets.com/api/v1/status`（没有概率，其余照常），两边都失败就保留上次的结果。把各产品最近一次全员重置、已预告但未生效的重置、48 小时内再次重置的估算概率，作为 `AgentUsage.globalResets` 随用量推给客户端；设置 → 用量额度里可以关掉（`ChatSettings.resetAnnouncements`，默认开），关掉后不再发请求。数据由社区汇总自 X 上的公告，未经核实，界面注明非官方并按 LimitReset 的要求注明来源。界面只读这些数据，不自己编码规则。
 2. **core**：新建 `packages/core/src/agents/<id>/`，写一个 `AgentAdapter`（`agents/agent-adapter.ts`），再登记进 `agents/index.ts` 的 `AGENT_ADAPTERS`。adapter 负责以下几项，大多可选，没给就走默认实现：
    - 必填：driver（实现 `ChatDriver`）、启动命令（argv 数组，需要时加环境变量 `env`）、能用的权限模式、会话策略（是否预先指定会话 id、会话是否绑定目录、原生 fork 能从任意一轮、只能整个会话复制（只用于从最新一轮分叉），还是不支持）。
-   - 可选：模型目录、环境检测、登录检查、用量读取、使用重置卡（`useResetCredit`，没有它就只能在 Agent 自己的应用里用）、CLI 安装命令、应用发现。
+   - 可选：模型目录、环境检测、登录检查、用量读取、使用重置卡（`useResetCredit`，没有它就只能在 Agent 自己的应用里用）、CLI 安装命令、应用发现、原生规则文件清单（`nativeRuleFiles`，用于在「设置 → 编码规则」与检查器中只读展示该 Agent 的用户级原生规则文件）。
    - 可选 hooks，用于命令行之外的特殊需求：启动前后的准备（`launch`，`prepare` 可以换可执行文件，也可以追加它刚写出的文件的参数，比如 Pi 的扩展）、回合处理（`turns`：串行发送、取消后分阶段停止进程、首帧超时、换新进程重试、拒绝理由作为消息发送）。注册时 `checkAdapter()` 会检查这些 hooks 是否配套，比如声明了首帧超时，就必须同时能停进程、能重试。
    - 可选的多个后端（如 Antigravity 的 agy 原生 ACP 和独立 ACP 服务）：descriptor 写 `backendModes`（各后端的权限模式，键即后端 id）、`backendNames`（设置里的名称）和 `legacyBackend`（有选择之前用的后端），adapter 写 `chooseBackend`（接收用户的选择或 `auto`）和 `resolveBackend`（新阶段实际用哪个）。选择存在聊天设置的 `agentBackends`，取值规则在 protocol 的 `agent-backend.ts`：新装机写 `auto`，老装机没选过时用 `legacyBackend`。设置 → 外部智能体按 descriptor 显示「运行后端」切换，core 启动时和每次改动时把选择交给 adapter；每个阶段记下自己跑在哪个后端上，已有对话不随全局选择改变。
 3. **desktop**：放一个图标资源，登记进 `components/icons.tsx` 的 `AGENT_MARKS`。

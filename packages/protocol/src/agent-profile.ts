@@ -64,7 +64,11 @@ export const AgentProfileFields = z.object({
   // The face the user rerolled for it (feature agent-avatar), by mascot and colour id; left out,
   // its face comes from its id. Only the desktop sets it, Antumi's MCP tools don't; a writer that
   // does not know the field keeps what the agent has.
-  avatar: AgentProfileAvatar.optional()
+  avatar: AgentProfileAvatar.optional(),
+  // Whether conversations running as this saved agent inherit platform coding rules when enabled
+  // globally (feature coding-rules); left out means true. A writer that does not know the field
+  // keeps what the agent has.
+  inheritCodingRules: z.boolean().optional()
 })
 export type AgentProfileFields = z.input<typeof AgentProfileFields>
 
@@ -104,6 +108,12 @@ export const DelegationTarget = z.object({
   modelProvider: ModelProviderId.nullable().optional()
 })
 export type DelegationTarget = z.infer<typeof DelegationTarget>
+export const AgentProfileDeletionBlocker = z.object({
+  kind: z.enum(['conversation', 'delegation', 'task', 'team', 'routine', 'source', 'discussionPreset', 'channel']),
+  name: z.string()
+})
+export type AgentProfileDeletionBlocker = z.infer<typeof AgentProfileDeletionBlocker>
+
 export const DirectAgentCall = z.object({
   agent: AgentKind,
   modelProvider: ModelProviderId.nullable().optional(),
