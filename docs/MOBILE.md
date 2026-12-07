@@ -305,7 +305,7 @@ core 也按序列化后的 UTF-8 字节数限制手机收到的聊天页，给 R
 - 聊天页没发出的文字和已上传的图片按会话留在内存里，离开再回来还在；App 被系统结束、换一台电脑、取消配对时清掉。图片在电脑上已经存好，草稿只记它的 ID。
 - 外观是手机自己的一套，不跟 `DESIGN.md`：令牌（颜色、圆角、间距、字号，分浅色和深色）都在 `src/theme.ts`，基础组件（`Screen`、`ListGroup`、`ListRow`、`Button`、`IconButton`、`AgentAvatar`）在 `src/components/ui.tsx`，新页面从这里取。做法参照 t3code、orca 等项目的手机端：大标题、圆角分组列表、右侧气泡的用户消息、工具调用压成一行、等确认的请求固定在输入框上方。
 - 图标用 `lucide-react-native`，Agent 的标志从桌面端的图标转成 `src/components/agent-mark.tsx`；Markdown 用 `marked` 分词后画成原生文字（`src/components/markdown.tsx`），不用 WebView。
-- 键盘：Android 15 起应用全屏绘制，系统不再为键盘缩小窗口，React Native 自带的 `KeyboardAvoidingView` 算不准。所以用 `react-native-keyboard-controller`：表单页用 `KeyboardAwareScrollView`，聊天页用它的 `KeyboardAvoidingView`。
+- 键盘：Android 15 起应用全屏绘制，系统不再为键盘缩小窗口，React Native 自带的 `KeyboardAvoidingView` 算不准。所以用 `react-native-keyboard-controller`：表单页用 `KeyboardAwareScrollView`，聊天页按键盘当前高度留白；在消息列表上拖动时，iOS 的键盘跟着拖动收起，Android 在开始拖动时收起。
 - 界面文字有中文和英文，按手机语言选择。
 
 ### 平台限制
