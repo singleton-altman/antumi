@@ -127,15 +127,15 @@ export function SettingsScreen({ app }: { app: boolean }) {
       } }
     ])
   }
+  const lockFooter = lockable === null ? undefined : t(lockable ? 'lockAfterBackground' : 'lockUnavailable')
   const updateText = checked === 'checking' ? null : checked && typeof checked === 'object' ? checked.failure
     : found ? t('updateAvailable', { version: found.version }) : checked === 'none' ? t('upToDate') : null
   return (
     <Screen large title={t('settings')} onBack={() => pop()} linkBanner={!app}>
-      <ListGroup title={t('security')}>
-        <ListRow leading={<RowIcon icon={Fingerprint} />} title={t('lockOnOpen')} subtitle={lockable === false ? t('lockUnavailable') : t('lockAfterBackground')} subtitleLines={3} chevron={false}
+      <ListGroup title={t('security')} footer={lockFooter}>
+        <ListRow leading={<RowIcon icon={Fingerprint} />} title={t('lockOnOpen')} chevron={false}
           trailing={<Switch value={settings.lock} disabled={!lockable} onValueChange={(lock) => void setLock(lock)} trackColor={{ true: theme.accent, false: theme.sunken }} thumbColor="#FFFFFF" />} />
       </ListGroup>
-      <Muted>{'位置不对, 请'}</Muted>
       {pushAvailable() ? <PushGroup /> : null}
       {backgroundService.available ? (
         <ListGroup>

@@ -4,13 +4,6 @@ import { locale, t } from './i18n'
 
 // How the phone words usage limits (desktop usage-format and AgentQuota), in this app's words.
 
-// Built-in coding/token plan presets whose quotas come from core's planUsage rather than New API's
-// /api/usage/token endpoint. Even if New API monitoring was toggled on for one, never fall back to
-// New API's "Quota query failed" readout.
-const PLAN_USAGE_PRESETS: ReadonlySet<ModelProvider['preset']> = new Set([
-  'minimax-cn', 'minimax', 'zhipu-glm-coding', 'zai-glm-coding'
-])
-
 // A reset card this close to expiring gets highlighted, matching desktop UsageBar.
 const EXPIRING_SOON_MS = 24 * 60 * 60_000
 
@@ -104,8 +97,9 @@ export function hasPlanUsage(provider: ModelProvider): provider is ModelProvider
   return plan !== undefined && plan.status !== 'signed-out' && (plan.windows.length > 0 || plan.status === 'error')
 }
 
+// A plan's own reading wins: an older core still polls New API on a preset, which only fails there.
 export function hasNewApiQuota(provider: ModelProvider): boolean {
-  return provider.newApiThreshold != null && provider.planUsage === undefined && !PLAN_USAGE_PRESETS.has(provider.preset)
+  return provider.newApiThreshold != null && provider.planUsage === undefined
 }
 
 export function quotaProviders(providers: readonly ModelProvider[]): ModelProvider[] {
