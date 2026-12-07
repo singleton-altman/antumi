@@ -47,6 +47,8 @@ describe('the phone allowlist', () => {
     expect(mobileMayCall('tasks.resumeChat', 'operate')).toBe(true)
     expect(mobileMayCall('conversations.handoff', 'view')).toBe(false)
     expect(mobileMayCall('conversations.handoff', 'operate')).toBe(true)
+    expect(mobileMayCall('usage.useResetCredit', 'view')).toBe(false)
+    expect(mobileMayCall('usage.useResetCredit', 'operate')).toBe(true)
     expect(mobileMayCall('conversations.translate', 'view')).toBe(false)
     expect(mobileMayCall('conversations.translate', 'operate')).toBe(true)
     // What @ and / offer, looked up only by a phone that may send; the general file search stays off.
