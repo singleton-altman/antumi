@@ -2273,6 +2273,47 @@ const other = { ...computer, key: otherKey, name: 'Other' }
     }
   })
 
+  it('spends a reset credit only when the computer supports mobile-reset-credits and the phone can operate', async () => {
+    const calls: Array<{ method: string; params: Record<string, unknown> }> = []
+    const rpc = createRpcClient((frame) => {
+      const { id, method, params } = JSON.parse(frame)
+      calls.push({ method, params })
+      if (method === 'usage.useResetCredit') {
+        rpc.receive(JSON.stringify({ jsonrpc: '2.0', id, result: { outcome: 'reset' } }))
+        return
+      }
+      rpc.receive(JSON.stringify({ jsonrpc: '2.0', id, result: [] }))
+    })
+    const base = link()
+    const live: MobileConnection = {
+      ...base.connection,
+      ...rpc,
+      welcome: { ...base.connection.welcome, access: 'operate', features: [...base.connection.welcome.features, 'mobile-reset-credits'] }
+    }
+    vi.mocked(loadComputers).mockResolvedValueOnce([computer])
+    transport.mockResolvedValueOnce(live)
+    await session.boot()
+    await session.connect(computer.key)
+    try {
+      expect(session.canUseResetCredit()).toBe(true)
+      const requestId = '11111111-1111-4111-8111-111111111111'
+      expect(await session.spendResetCredit('codex', requestId, 'credit-1', 'work')).toBe('reset')
+      expect(calls.find((entry) => entry.method === 'usage.useResetCredit')?.params).toEqual({
+        agent: 'codex',
+        requestId,
+        creditId: 'credit-1',
+        account: 'work'
+      })
+      session.useSession.setState({ welcome: { ...live.welcome, access: 'view' } })
+      expect(session.canUseResetCredit()).toBe(false)
+      session.useSession.setState({ welcome: { ...live.welcome, access: 'operate', features: [] } })
+      expect(session.canUseResetCredit()).toBe(false)
+    } finally {
+      await session.disconnect()
+    }
+    await expect(session.spendResetCredit('codex', '11111111-1111-4111-8111-111111111111')).rejects.toThrow()
+  })
+
   it('syncs the computer\'s default permission mode on refresh and live updates, skipping older computers', async () => {
     const rpc = createRpcClient((frame) => {
       const { id, method } = JSON.parse(frame)

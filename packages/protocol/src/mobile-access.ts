@@ -38,6 +38,8 @@ export const MOBILE_METHODS: Partial<Record<RpcMethod, MobileAccess>> = {
   'mobile.setOfflineAlerts': 'view',
   'mobile.chatDefaults': 'view',
   'conversations.respond': 'operate',
+  // Spends one reset credit where core supports it; irreversible, so operate access only.
+  'usage.useResetCredit': 'operate',
   // An agent's home conversation, only where it has one: opening one anew stays on the computer.
   'agentProfiles.openHome': 'operate',
   // The user answering a member's or handed-out task's question in its caller's place, and
