@@ -386,13 +386,12 @@ export async function boot(): Promise<void> {
   })
   AppState.addEventListener('change', (state) => {
     if (state === 'active') {
-      // A system sheet only makes the app inactive; coming back from real background asks again.
-      if (backgroundAt !== null && useSession.getState().settings.lock) useSession.setState({ locked: true })
+      if (backgroundAt !== null && useSession.getState().settings.lock && Date.now() - backgroundAt > 60_000) useSession.setState({ locked: true })
       backgroundAt = null
       startBackgroundConnection()
       refreshNetwork()
       resumeLink()
-    } else if (state === 'background') {
+    } else {
       backgroundAt ??= Date.now()
       if (Platform.OS === 'android' && !mayConnect()) suspendLink()
     }

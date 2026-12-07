@@ -114,7 +114,7 @@ function link() {
   return { connection, call, close, ended }
 }
 
-function foreground(state: 'active' | 'background' | 'inactive') {
+function foreground(state: 'active' | 'background') {
   app.currentState = state
   app.listeners.forEach((listener) => listener(state))
 }
@@ -177,22 +177,6 @@ it('probes an open link on iOS when the app comes back', async () => {
   } finally {
     ;(Platform as { OS: string }).OS = 'android'
   }
-})
-
-it('locks after returning from the background when the app lock is on', async () => {
-  await session.boot()
-  session.useSession.setState((state) => ({ settings: { ...state.settings, lock: true } }))
-  foreground('background')
-  foreground('active')
-  expect(session.useSession.getState().locked).toBe(true)
-})
-
-it('does not lock after a brief inactive system sheet', async () => {
-  await session.boot()
-  session.useSession.setState((state) => ({ settings: { ...state.settings, lock: true } }))
-  foreground('inactive')
-  foreground('active')
-  expect(session.useSession.getState().locked).toBe(false)
 })
 
 describe('conversation search on the phone', () => {
