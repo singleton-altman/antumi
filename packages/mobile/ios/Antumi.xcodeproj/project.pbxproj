@@ -8,11 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		28588704EE535A7C3EDD9A89 /* libPods-Antumi.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E3BB725B304B31F13441337 /* libPods-Antumi.a */; };
+		3B23845D451FF362A4C93E56 /* libPods-Antumi.a in Frameworks */ = {isa = PBXBuildFile; fileRef = D3FCC95940AD0CCD8570BBE5 /* libPods-Antumi.a */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		90609C77D9E09034C1B00F2E /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5919C2BE5065D47699716A5D /* ExpoModulesProvider.swift */; };
+		69A68B1CB3B5200E7F5F8DB7 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B73DFBC14E3C16F7E84348FF /* ExpoModulesProvider.swift */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-		BD105B13C88A1675C28C9DDF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1E5089AC7E12BF4536B3547 /* PrivacyInfo.xcprivacy */; };
+		D68C702E44720526C661DF7B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C34AB4698D37672B5E641EF1 /* PrivacyInfo.xcprivacy */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 		F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748432D0307B40044C1D9 /* SceneDelegate.swift */; };
 /* End PBXBuildFile section */
@@ -21,13 +21,13 @@
 		13B07F961A680F5B00A75B9A /* Antumi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Antumi.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = Antumi/Images.xcassets; sourceTree = "<group>"; };
 		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = Antumi/Info.plist; sourceTree = "<group>"; };
-		5919C2BE5065D47699716A5D /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Antumi/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		5B168369F425878C3F9079C1 /* Pods-Antumi.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Antumi.debug.xcconfig"; path = "Target Support Files/Pods-Antumi/Pods-Antumi.debug.xcconfig"; sourceTree = "<group>"; };
-		5E3BB725B304B31F13441337 /* libPods-Antumi.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Antumi.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1E5089AC7E12BF4536B3547 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = Antumi/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		803B666DC806AF9C6454EBCB /* Pods-Antumi.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Antumi.debug.xcconfig"; path = "Target Support Files/Pods-Antumi/Pods-Antumi.debug.xcconfig"; sourceTree = "<group>"; };
+		A655621CD7B9E96DC8C1AD6F /* Pods-Antumi.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Antumi.release.xcconfig"; path = "Target Support Files/Pods-Antumi/Pods-Antumi.release.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = Antumi/SplashScreen.storyboard; sourceTree = "<group>"; };
-		B2E9BE61F21EE3484D984403 /* Pods-Antumi.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Antumi.release.xcconfig"; path = "Target Support Files/Pods-Antumi/Pods-Antumi.release.xcconfig"; sourceTree = "<group>"; };
+		B73DFBC14E3C16F7E84348FF /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-Antumi/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		C34AB4698D37672B5E641EF1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = Antumi/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		D3FCC95940AD0CCD8570BBE5 /* libPods-Antumi.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Antumi.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Antumi/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748432D0307B40044C1D9 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = Antumi/SceneDelegate.swift; sourceTree = "<group>"; };
@@ -39,7 +39,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				28588704EE535A7C3EDD9A89 /* libPods-Antumi.a in Frameworks */,
+				3B23845D451FF362A4C93E56 /* libPods-Antumi.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -56,16 +56,42 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				A1E5089AC7E12BF4536B3547 /* PrivacyInfo.xcprivacy */,
+				C34AB4698D37672B5E641EF1 /* PrivacyInfo.xcprivacy */,
 			);
 			name = Antumi;
+			sourceTree = "<group>";
+		};
+		2036E7FB1CE36BF22F84820F /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				803B666DC806AF9C6454EBCB /* Pods-Antumi.debug.xcconfig */,
+				A655621CD7B9E96DC8C1AD6F /* Pods-Antumi.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		23911B7A35A7FCDFB4FFA2B7 /* Antumi */ = {
+			isa = PBXGroup;
+			children = (
+				B73DFBC14E3C16F7E84348FF /* ExpoModulesProvider.swift */,
+			);
+			name = Antumi;
+			sourceTree = "<group>";
+		};
+		2B8CEC995F0A67D534D6DEEA /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				23911B7A35A7FCDFB4FFA2B7 /* Antumi */,
+			);
+			name = ExpoModulesProviders;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5E3BB725B304B31F13441337 /* libPods-Antumi.a */,
+				D3FCC95940AD0CCD8570BBE5 /* libPods-Antumi.a */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -84,8 +110,8 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				9FF1586577A54D52E095D935 /* Pods */,
-				98E66190F43B76F6009D86B1 /* ExpoModulesProviders */,
+				2036E7FB1CE36BF22F84820F /* Pods */,
+				2B8CEC995F0A67D534D6DEEA /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -98,31 +124,6 @@
 				13B07F961A680F5B00A75B9A /* Antumi.app */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		98E66190F43B76F6009D86B1 /* ExpoModulesProviders */ = {
-			isa = PBXGroup;
-			children = (
-				BA6760DF9BC5B45375F7AD34 /* Antumi */,
-			);
-			name = ExpoModulesProviders;
-			sourceTree = "<group>";
-		};
-		9FF1586577A54D52E095D935 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				5B168369F425878C3F9079C1 /* Pods-Antumi.debug.xcconfig */,
-				B2E9BE61F21EE3484D984403 /* Pods-Antumi.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
-		BA6760DF9BC5B45375F7AD34 /* Antumi */ = {
-			isa = PBXGroup;
-			children = (
-				5919C2BE5065D47699716A5D /* ExpoModulesProvider.swift */,
-			);
-			name = Antumi;
 			sourceTree = "<group>";
 		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
@@ -142,13 +143,13 @@
 			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "Antumi" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				C4D31786D23E8BBFCB9076A2 /* [Expo] Configure project */,
+				C7D0CF401EF851010C7EE4A2 /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				9B2070B95D022022389E7BAB /* [CP] Embed Pods Frameworks */,
+				8789D0405FB5D0773727C742 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -198,7 +199,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				BD105B13C88A1675C28C9DDF /* PrivacyInfo.xcprivacy in Resources */,
+				D68C702E44720526C661DF7B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -280,7 +281,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Antumi/Pods-Antumi-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		9B2070B95D022022389E7BAB /* [CP] Embed Pods Frameworks */ = {
+		8789D0405FB5D0773727C742 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -320,7 +321,7 @@
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Antumi/Pods-Antumi-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		C4D31786D23E8BBFCB9076A2 /* [Expo] Configure project */ = {
+		C7D0CF401EF851010C7EE4A2 /* [Expo] Configure project */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -353,7 +354,7 @@
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				F11748442D0307B40044C1D9 /* SceneDelegate.swift in Sources */,
-				90609C77D9E09034C1B00F2E /* ExpoModulesProvider.swift in Sources */,
+				69A68B1CB3B5200E7F5F8DB7 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -362,13 +363,12 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5B168369F425878C3F9079C1 /* Pods-Antumi.debug.xcconfig */;
+			baseConfigurationReference = 803B666DC806AF9C6454EBCB /* Pods-Antumi.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Antumi/Antumi.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3EZ8YQY6LK;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -400,13 +400,12 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B2E9BE61F21EE3484D984403 /* Pods-Antumi.release.xcconfig */;
+			baseConfigurationReference = A655621CD7B9E96DC8C1AD6F /* Pods-Antumi.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Antumi/Antumi.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 3EZ8YQY6LK;
 				INFOPLIST_FILE = Antumi/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				LD_RUNPATH_SEARCH_PATHS = (
