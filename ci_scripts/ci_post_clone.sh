@@ -32,6 +32,10 @@ fi
 
 pnpm install --frozen-lockfile
 cd packages/mobile
-pnpm exec expo prebuild --platform ios --clean
+if [ ! -f ios/Antumi.xcworkspace/contents.xcworkspacedata ]; then
+  pnpm exec expo prebuild --platform ios --clean
+else
+  (cd ios && pod install)
+fi
 # Xcode's script phases do not inherit the shell PATH; point them at this Node.
 printf 'export NODE_BINARY=%s\n' "$(command -v node)" > ios/.xcode.env.local
