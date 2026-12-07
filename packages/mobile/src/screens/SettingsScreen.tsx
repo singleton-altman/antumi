@@ -81,7 +81,26 @@ export function SettingsScreen({ app }: { app: boolean }) {
   useEffect(() => {
     void Promise.all([LocalAuthentication.hasHardwareAsync(), LocalAuthentication.getEnrolledLevelAsync()])
       .then(([hardware, level]) => setLockable(hardware && level !== LocalAuthentication.SecurityLevel.NONE))
+      .catch(() => setLockable(false))
   }, [])
+  const toggleLock = async (on: boolean) => {
+    if (!on) {
+      await setLock(false)
+      return
+    }
+    try {
+      const result = await LocalAuthentication.authenticateAsync({ promptMessage: t('unlockReason') })
+      if (result.success) {
+        await setLock(true)
+        return
+      }
+      if (!['user_cancel', 'system_cancel', 'app_cancel'].includes(result.error)) {
+        Alert.alert(t('lockOnOpen'), t('lockVerificationFailed'))
+      }
+    } catch {
+      Alert.alert(t('lockOnOpen'), t('lockVerificationFailed'))
+    }
+  }
   useEffect(() => {
     if (!androidNotices.available) return
     const checkPermission = () => {
@@ -133,7 +152,7 @@ export function SettingsScreen({ app }: { app: boolean }) {
     <Screen large title={t('settings')} onBack={() => pop()} linkBanner={!app}>
       <ListGroup title={t('security')}>
         <ListRow leading={<RowIcon icon={Fingerprint} />} title={t('lockOnOpen')} subtitle={lockable === false ? t('lockUnavailable') : null} subtitleLines={3} chevron={false}
-          trailing={<Switch value={settings.lock} disabled={!lockable} onValueChange={(lock) => void setLock(lock)} trackColor={{ true: theme.accent, false: theme.sunken }} thumbColor="#FFFFFF" />} />
+          trailing={<Switch value={settings.lock} disabled={!lockable} onValueChange={(lock) => void toggleLock(lock)} trackColor={{ true: theme.accent, false: theme.sunken }} thumbColor="#FFFFFF" />} />
       </ListGroup>
       {pushAvailable() ? <PushGroup /> : null}
       {backgroundService.available ? (
